@@ -1,0 +1,123 @@
+# Linux Task 13 – Restrict Crontab Access (Nautilus Project)
+
+## 📌 Task Overview
+
+As part of security compliance for the Nautilus infrastructure, crontab access must be restricted so that **only authorized users** can create or modify cron jobs.
+
+This task demonstrates how to control cron access using standard Linux mechanisms on **App Server 3**.
+
+---
+
+## 🎯 Requirements
+
+* Allow crontab access to user: **ammar**
+* Deny crontab access to user: **garrett**
+* Server: **App Server 3**
+
+---
+
+## 🧠 Concept Used
+
+Linux controls crontab access using the following files:
+
+* `/etc/cron.allow`
+* `/etc/cron.deny`
+
+### Access Rule Logic
+
+* If `/etc/cron.allow` exists → **only users listed in this file can use crontab**
+* When `cron.allow` is present, `cron.deny` is ignored
+* If `cron.allow` does not exist, access is controlled using `cron.deny`
+
+For strict access control, **`cron.allow` is the recommended and secure approach**.
+
+---
+
+## 🛠️ Implementation Steps
+
+### 1️⃣ Login to App Server 3 and switch to root
+
+```bash
+ssh tony@stapp03
+sudo su -
+```
+
+---
+
+### 2️⃣ Create `/etc/cron.allow`
+
+```bash
+vi /etc/cron.allow
+```
+
+Add the allowed user:
+
+```text
+ammar
+```
+
+Save and exit.
+
+---
+
+### 3️⃣ Set Correct Permissions
+
+```bash
+chmod 600 /etc/cron.allow
+chown root:root /etc/cron.allow
+```
+
+> ⚠️ Note: `/etc/cron.deny` may not exist on minimal systems. This is expected and does not affect functionality.
+
+---
+
+## 🧪 Validation
+
+### ✅ Verify access for `ammar`
+
+```bash
+su - ammar
+crontab -e
+```
+
+**Expected result:** Crontab editor opens successfully.
+
+---
+
+### ❌ Verify restriction for `garrett`
+
+```bash
+su - garrett
+crontab -e
+```
+
+**Expected result:**
+
+```text
+You (garrett) are not allowed to use this program (crontab)
+```
+
+---
+
+## ✅ Final Outcome
+
+* ✔️ `ammar` is allowed to create and manage cron jobs
+* ❌ `garrett` is denied crontab access
+* ✔️ Configuration persists across reboots
+* ✔️ Meets enterprise security compliance standards
+
+---
+
+## 📘 Key Takeaways
+
+* `cron.allow` provides **explicit allow-listing**, which is more secure than deny-listing
+* Absence of `cron.deny` is normal on some systems
+* Always set correct ownership and permissions on cron control files
+
+---
+
+## 🔗 Project Context
+
+This task is part of the **xFusionCorp Nautilus Project**, a hands-on Linux and DevOps practice environment simulating real-world enterprise infrastructure.
+
+---
